@@ -1,0 +1,8 @@
+Loaded MNIST: train (60000, 784), test (10000, 784)
+  epoch 1 step  200/938 | loss 0.5718
+  epoch 1 step  400/938 | loss 0.2775
+  epoch 1 step  600/938 | loss 0.2201
+  epoch 1 step  800/938 | loss 0.1917
+Epoch 1: test accuracy 95.59%  (2.6s)
+
+Result after 1 epoch(s): 95.59% -> PASS (criterion: >= 80% after 1 epoch)

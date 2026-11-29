@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+.DS_Store
+# MNIST is downloaded on first run; don't commit ~55 MB of data
+datasets/

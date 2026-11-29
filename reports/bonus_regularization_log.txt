@@ -1,0 +1,8 @@
+Training on 1000 images for 60 epochs, testing on 10000
+
+baseline         train acc 100.00%   test acc  88.83%   test loss 0.516
+dropout 0.5      train acc 100.00%   test acc  90.66%   test loss 0.520
+L2 wd=5e-3       train acc 100.00%   test acc  89.03%   test loss 0.361
+dropout + L2     train acc 100.00%   test acc  90.65%   test loss 0.367
+
+Saved figures/bonus_regularization.png
