@@ -1,6 +1,15 @@
 # 실험 리포트 — 가중치 초기화 (Weight Initialization)
 
-모든 곡선은 **무작위 시드 5개의 평균**이며, 음영은 최솟값~최댓값 범위입니다. 모든 결과는 `python experiment_init.py`로 재현할 수 있습니다. 원본 출력은 [`init_experiment_log.txt`](init_experiment_log.txt)에 있습니다.
+모든 곡선은 **무작위 시드 0~4 (5개)의 평균**이며, 음영은 최솟값~최댓값 범위입니다. 원본 출력은 [`init_experiment_log.txt`](init_experiment_log.txt)에 있습니다.
+
+**재현 명령어**
+
+```bash
+python experiment_init.py                        # 실험 A, B, C 전체 (기본 시드 0~4)
+python experiment_init.py --seed 10              # 다른 시드(10~14)로 결론이 유지되는지 확인
+python train_xor.py --init zero --epochs 50      # Zero 초기화 실패 재현 (최소 명령어)
+python bonus_regularization.py                   # 보너스 정규화 실험 (기본 시드 0)
+```
 
 ## A) 필수 비교 실험: 미션의 XOR 네트워크
 

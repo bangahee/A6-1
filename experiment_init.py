@@ -19,9 +19,13 @@ C) 원인 분석: 초기화 직후 10층, 너비 256 ReLU 네트워크에서 층
 
 A와 B의 모든 곡선은 무작위 시드 5개의 평균입니다 (음영 = 최솟값~최댓값).
 
-사용법:  python experiment_init.py
+사용법:
+    python experiment_init.py                 # 기본: 시드 0~4 (결과 재현용)
+    python experiment_init.py --seed 10       # 시드 10~14로 실행
+    python experiment_init.py --n-seeds 10    # 시드 10개 평균
 """
 
+import argparse
 import json
 import os
 import unicodedata
@@ -39,7 +43,7 @@ from plot_style import use_korean_font
 
 X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]], dtype=np.float64)
 Y = np.array([[0], [1], [1], [0]], dtype=np.float64)
-SEEDS = range(5)
+SEEDS = range(5)  # main()에서 --seed / --n-seeds 인자로 덮어씀
 EPOCHS = 100
 INITS = ["zero", "random", "he", "xavier"]
 LABELS = {"zero": "Zero 초기화", "random": "Random 초기화 N(0,1)", "he": "He 초기화",
@@ -125,7 +129,9 @@ def plot_curves(curves, path, title, ylim=None, logy=False):
         ax.set_ylim(*ylim)
     ax.grid(alpha=0.3)
     ax.legend()
-    fig.tight_layout()
+    fig.text(0.01, 0.01, f"실선: 시드 {SEEDS.start}~{SEEDS.stop - 1} ({len(SEEDS)}개) 평균 / 음영: 최솟값~최댓값",
+             fontsize=8, color="gray")
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
     fig.savefig(path, dpi=150)
     plt.close(fig)
 
@@ -145,13 +151,13 @@ def layer_stats(init, depth=10, width=256, n=512, seed=0):
     return np.array(acts), np.array(grads)
 
 
-def plot_stats(path):
+def plot_stats(path, seed=0):
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
     log("\nC) 초기화 직후 10층 ReLU 네트워크 (너비 256)")
     log(pad("초기화 방식", 26) + pad("활성값 std 1층", 16, "right") + pad("활성값 std 10층", 17, "right")
         + pad("기울기 std 1층", 16, "right") + pad("기울기 std 10층", 17, "right"))
     for init in ["random", "xavier", "he"]:
-        a, g = layer_stats(init)
+        a, g = layer_stats(init, seed=seed)
         layers = np.arange(1, len(a) + 1)
         axes[0].semilogy(layers, a, "o" + STYLES[init], color=COLORS[init], label=LABELS[init])
         axes[1].semilogy(layers, g, "o" + STYLES[init], color=COLORS[init], label=LABELS[init])
@@ -170,10 +176,16 @@ def plot_stats(path):
 
 
 def main():
+    global SEEDS
+    ap = argparse.ArgumentParser(description="가중치 초기화 비교 실험")
+    ap.add_argument("--seed", type=int, default=0, help="기준 시드 (기본값 0 -> 시드 0~4 사용)")
+    ap.add_argument("--n-seeds", type=int, default=5, help="평균을 낼 시드 개수 (기본값 5)")
+    args = ap.parse_args()
+    SEEDS = range(args.seed, args.seed + args.n_seeds)
     use_korean_font()
     os.makedirs("figures", exist_ok=True)
     os.makedirs("reports", exist_ok=True)
-    log("가중치 초기화 실험 (시드 5개 평균)")
+    log(f"가중치 초기화 실험 (시드 {SEEDS.start}~{SEEDS.stop - 1}, {len(SEEDS)}개 평균)")
     log("=" * 86)
 
     adam = lambda p: Adam(p, lr=0.05)
@@ -188,7 +200,7 @@ def main():
     plot_curves(curves_b, "figures/init_comparison_deep.png",
                 "초기화 방식별 XOR Loss (은닉층 4개 x 64, SGD)", logy=True)
 
-    plot_stats("figures/activation_gradient_stats.png")
+    plot_stats("figures/activation_gradient_stats.png", seed=SEEDS.start)
 
     # "Zero 초기화 실패" 기준을 명시적으로 확인
     z = curves_a["zero"]

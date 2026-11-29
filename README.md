@@ -39,9 +39,11 @@ python -m unittest discover tests -v
 # 1. 검증: 기울기 검증 (reports/gradient_check_log.txt 생성)
 python gradient_check.py
 
-# 2. He 초기화로 XOR 학습 (--init zero 옵션으로 실패 사례 확인 가능)
+# 2. He 초기화로 XOR 학습
 python train_xor.py
-python train_xor.py --init zero
+
+# 2-1. Zero 초기화 실패 재현 (최소 명령어: 50 에폭 후에도 Loss 0.6931 유지)
+python train_xor.py --init zero --epochs 50
 
 # 3. 실험: 초기화 방식 비교 (figures/ 와 reports/ 에 결과 저장)
 python experiment_init.py
@@ -54,6 +56,32 @@ python bonus_regularization.py
 ```
 
 노트북 CPU 기준 대략적인 실행 시간은 기울기 검증과 XOR이 각각 약 1초, 초기화 실험이 약 20초, MNIST(1 Epoch)가 약 5초, 보너스 실험이 약 2분입니다.
+
+### 실행 결과물 (생성되는 파일)
+
+| 스크립트 | 생성 파일 |
+|---|---|
+| `gradient_check.py` | `reports/gradient_check_log.txt` |
+| `train_xor.py` | 터미널 출력 (저장하려면 `python train_xor.py > reports/xor_log.txt`) |
+| `train_mnist.py` | 터미널 출력 (저장하려면 `python train_mnist.py > reports/mnist_log.txt`) |
+| `experiment_init.py` | `figures/init_comparison.png`, `figures/init_comparison_deep.png`, `figures/activation_gradient_stats.png`, `reports/init_experiment_log.txt`, `reports/init_experiment_curves.json` |
+| `bonus_regularization.py` | `figures/bonus_regularization.png` |
+
+`gradient_check.py`는 학습과 분리된 검증 스크립트입니다. 레이어나 연산을 새로 추가하거나 `core/tensor.py`의 역전파 코드를 수정한 뒤, 학습을 돌리기 **전에** 실행하여 기울기가 올바른지 먼저 확인합니다.
+
+## 재현성 (Seed)
+
+모든 무작위성(가중치 초기화, 데이터 셔플, Dropout 마스크, 검증용 무작위 입력)은 NumPy의 `np.random.default_rng(seed)` 하나로 생성되며, 전역 난수 상태는 사용하지 않습니다. 따라서 **같은 시드로 실행하면 항상 같은 결과**가 나옵니다. 모든 스크립트는 `--seed` 옵션을 지원하며, 옵션을 생략하면 아래 기본 시드가 사용됩니다. 이 README와 리포트의 모든 수치는 기본 시드로 얻은 결과입니다.
+
+| 스크립트 | 기본 시드 | 시드 변경 예시 |
+|---|---|---|
+| `gradient_check.py` | 42 | `python gradient_check.py --seed 7` |
+| `train_xor.py` | 0 | `python train_xor.py --seed 3` |
+| `train_mnist.py` | 0 | `python train_mnist.py --seed 1` |
+| `experiment_init.py` | 0 (시드 0~4, 5개 평균) | `python experiment_init.py --seed 10 --n-seeds 5` (시드 10~14) |
+| `bonus_regularization.py` | 0 | `python bonus_regularization.py --seed 1` |
+
+예를 들어 `python train_xor.py`와 `python train_xor.py --seed 0`은 똑같이 최종 Loss **0.0030**을 출력하고, `python train_xor.py --seed 3`은 다른 초기 가중치로 시작하여 최종 Loss **0.0203**을 출력합니다 (둘 다 기준 통과). 시드를 바꿔도 결론이 유지되는지 확인하는 것이 실험의 견고성을 보이는 좋은 방법입니다. 실행 시간을 제외한 모든 출력은 같은 시드에서 동일합니다.
 
 ## 프로젝트 구조
 
@@ -182,6 +210,8 @@ for xb, yb in DataLoader(X_train, y_train, batch_size=64, shuffle=True):
 **초기화 실험.** 전체 분석은 [`reports/EXPERIMENT_REPORT.md`](reports/EXPERIMENT_REPORT.md)를 참고하세요.
 
 ![초기화 비교](figures/init_comparison.png)
+
+*실선은 시드 0~4 (5개)의 평균, 음영은 최솟값~최댓값 범위입니다. 재현: `python experiment_init.py`*
 
 | 초기화 방식 (XOR 2-16-1, 시드 5개 평균) | Epoch 5 | Epoch 50 | Epoch 100 | 수렴 여부 |
 |---|---|---|---|---|

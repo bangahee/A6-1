@@ -26,9 +26,12 @@ gradient_check.py
   * 출력이 벡터인 레이어는 고정된 난수 R을 이용해 L = sum(out * R)로 만듭니다.
     그러면 모든 출력 원소가 손실에 서로 다르게 기여합니다.
 
-사용법:  python gradient_check.py          (로그는 reports/ 에도 저장됨)
+사용법:
+    python gradient_check.py              (기본 시드 42, 로그는 reports/gradient_check_log.txt 에 저장)
+    python gradient_check.py --seed 7     (다른 무작위 입력으로 검증)
 """
 
+import argparse
 import os
 import sys
 import unicodedata
@@ -41,7 +44,7 @@ from nn import (Linear, ReLU, Sigmoid, Softmax, Tanh, LeakyReLU, ELU, Dropout,
 
 EPS = 1e-5
 THRESHOLD = 1e-7
-rng = np.random.default_rng(42)
+rng = np.random.default_rng(42)  # main()에서 --seed 인자로 다시 설정
 LOG_LINES = []
 
 
@@ -219,7 +222,12 @@ def check_networks():
 
 
 def main():
-    log("기울기 검증  (ε = 1e-5, 중앙 차분, 상대 오차 기준 1e-7)")
+    global rng
+    ap = argparse.ArgumentParser(description="수치 미분으로 역전파 기울기 검증")
+    ap.add_argument("--seed", type=int, default=42, help="무작위 입력·가중치 생성용 시드 (기본값 42)")
+    args = ap.parse_args()
+    rng = np.random.default_rng(args.seed)
+    log(f"기울기 검증  (ε = 1e-5, 중앙 차분, 상대 오차 기준 1e-7, 시드 {args.seed})")
     log("=" * 78)
     check_ops()
     check_layers()

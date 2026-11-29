@@ -66,10 +66,10 @@ def main():
     ap.add_argument("--lr", type=float, default=None)
     ap.add_argument("--hidden", type=int, default=16)
     ap.add_argument("--epochs", type=int, default=100)
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=0, help="가중치 초기화·데이터 셔플용 시드 (기본값 0)")
     args = ap.parse_args()
 
-    print(f"XOR | 초기화={args.init} 옵티마이저={args.optimizer} 은닉 유닛={args.hidden}\n")
+    print(f"XOR | 초기화={args.init} 옵티마이저={args.optimizer} 은닉 유닛={args.hidden} 시드={args.seed}\n")
     history, model = train(args.init, args.optimizer, args.lr, args.hidden, args.epochs, args.seed)
 
     with no_grad():

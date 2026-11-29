@@ -19,9 +19,12 @@ bonus_regularization.py
 스케일링과 잘 맞지 않아 감쇠 효과가 정규화되어 사라집니다 (이것이 AdamW가 등장한
 이유입니다). SGD에서는 L2가 교과서대로 동작합니다.
 
-사용법:  python bonus_regularization.py
+사용법:
+    python bonus_regularization.py            # 기본 시드 0
+    python bonus_regularization.py --seed 1
 """
 
+import argparse
 import unicodedata
 
 import matplotlib
@@ -87,16 +90,19 @@ def run(name, dropout=0.0, wd=0.0, seed=0):
 
 
 if __name__ == "__main__":
+    ap = argparse.ArgumentParser(description="보너스: Dropout / L2 정규화 실험")
+    ap.add_argument("--seed", type=int, default=0, help="가중치 초기화·배치 순서·Dropout 마스크용 시드 (기본값 0)")
+    args = ap.parse_args()
     use_korean_font()
     X_train, y_train, X_test, y_test = load_mnist()
     Xtr, ytr = X_train[:N_TRAIN], y_train[:N_TRAIN]
     Xte, yte = X_test, y_test
-    print(f"학습 이미지 {N_TRAIN}장으로 {EPOCHS} 에폭 학습, 테스트 이미지 {len(Xte)}장으로 평가\n")
+    print(f"학습 이미지 {N_TRAIN}장으로 {EPOCHS} 에폭 학습, 테스트 이미지 {len(Xte)}장으로 평가 (시드 {args.seed})\n")
     curves = {
-        "기본 (정규화 없음)": run("기본 (정규화 없음)"),
-        "Dropout 0.5": run("Dropout 0.5", dropout=0.5),
-        "L2 (wd=5e-3)": run("L2 (wd=5e-3)", wd=5e-3),
-        "Dropout 0.5 + L2 (wd=1e-3)": run("Dropout 0.5 + L2 (wd=1e-3)", dropout=0.5, wd=1e-3),
+        "기본 (정규화 없음)": run("기본 (정규화 없음)", seed=args.seed),
+        "Dropout 0.5": run("Dropout 0.5", dropout=0.5, seed=args.seed),
+        "L2 (wd=5e-3)": run("L2 (wd=5e-3)", wd=5e-3, seed=args.seed),
+        "Dropout 0.5 + L2 (wd=1e-3)": run("Dropout 0.5 + L2 (wd=1e-3)", dropout=0.5, wd=1e-3, seed=args.seed),
     }
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     epochs = range(1, EPOCHS + 1)

@@ -54,12 +54,12 @@ def main():
     ap.add_argument("--optimizer", default="adam", choices=["adam", "sgd"])
     ap.add_argument("--dropout", type=float, default=0.0)
     ap.add_argument("--weight-decay", type=float, default=0.0)
-    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--seed", type=int, default=0, help="가중치 초기화·데이터 셔플용 시드 (기본값 0)")
     args = ap.parse_args()
 
     rng = np.random.default_rng(args.seed)
     X_train, y_train, X_test, y_test = load_mnist()
-    print(f"MNIST 로드 완료: 학습 {X_train.shape}, 테스트 {X_test.shape}")
+    print(f"MNIST 로드 완료: 학습 {X_train.shape}, 테스트 {X_test.shape} (시드 {args.seed})")
 
     model = build_model(args.hidden, args.dropout, rng=rng)
     Opt = Adam if args.optimizer == "adam" else SGD
