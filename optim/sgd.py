@@ -1,10 +1,10 @@
 """
 optim/sgd.py
 ============
-Stochastic Gradient Descent, optionally with momentum.
+확률적 경사 하강법 (Stochastic Gradient Descent), 모멘텀 선택 가능.
 
-    plain:     w <- w - lr * g
-    momentum:  v <- μ v + g ;  w <- w - lr * v
+    기본:     w <- w - lr * g
+    모멘텀:   v <- μ v + g ;  w <- w - lr * v
 """
 
 import numpy as np

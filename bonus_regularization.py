@@ -1,27 +1,28 @@
 """
 bonus_regularization.py
 =======================
-BONUS: does regularization reduce overfitting?
+보너스: 정규화는 과적합을 줄여 줄까요?
 
-Setup chosen to OVERFIT on purpose: only 1,000 MNIST training images, a large
-network (784 -> 512 -> 512 -> 10), 60 epochs, SGD with momentum. We compare:
-    baseline       no regularization
-    dropout 0.5    inverted dropout after each hidden layer
-    L2 (wd)        weight decay added to the gradient in the optimizer
+일부러 "과적합"이 일어나도록 설정했습니다: MNIST 학습 이미지 1,000장만 사용하고,
+큰 네트워크(784 -> 512 -> 512 -> 10)를 모멘텀 SGD로 60 에폭 학습합니다. 비교 대상:
+    기본 (정규화 없음)
+    Dropout 0.5      각 은닉층 뒤에 Inverted Dropout 적용
+    L2 (wd)          옵티마이저에서 기울기에 가중치 감쇠를 더함
 
-Every model reaches 100% TRAIN accuracy (it memorizes 1,000 images), so we look
-at the TEST side:
-  * test accuracy  - does the model generalize better?
-  * test loss      - an overfit model is confidently wrong on unseen data, which
-                     shows up as a high (often rising) test loss even when test
-                     accuracy barely moves.
+모든 모델이 "학습" 정확도 100%에 도달하므로 (1,000장을 외워 버림) "테스트" 쪽을 봅니다.
+  * 테스트 정확도  - 모델이 더 잘 일반화하는가?
+  * 테스트 Loss    - 과적합된 모델은 처음 보는 데이터에 대해 확신에 찬 오답을 내며,
+                     테스트 정확도가 거의 변하지 않아도 테스트 Loss가 높게
+                     (종종 점점 높아지게) 나타납니다.
 
-Why SGD and not Adam here? Adding λW to the gradient ("classic" L2) interacts
-badly with Adam's per-parameter scaling: the decay term gets normalised away
-(this is the motivation for AdamW). With SGD, L2 behaves as the textbook says.
+왜 Adam이 아니라 SGD인가? 기울기에 λW를 더하는 "고전적인" L2는 Adam의 파라미터별
+스케일링과 잘 맞지 않아 감쇠 효과가 정규화되어 사라집니다 (이것이 AdamW가 등장한
+이유입니다). SGD에서는 L2가 교과서대로 동작합니다.
 
-Usage:  python bonus_regularization.py
+사용법:  python bonus_regularization.py
 """
+
+import unicodedata
 
 import matplotlib
 
@@ -33,8 +34,15 @@ from core import Tensor, no_grad
 from data import DataLoader, load_mnist
 from nn import Dropout, Linear, ReLU, Sequential, cross_entropy
 from optim import SGD
+from plot_style import use_korean_font
 
 N_TRAIN, EPOCHS, HIDDEN = 1000, 60, 512
+
+
+def pad(text, width):
+    """한글처럼 폭이 2칸인 문자를 고려하여 터미널 표시 폭 기준으로 공백을 채웁니다."""
+    w = sum(2 if unicodedata.east_asian_width(ch) in "WF" else 1 for ch in text)
+    return text + " " * max(width - w, 0)
 
 
 def build(dropout, rng):
@@ -49,7 +57,7 @@ def build(dropout, rng):
 
 
 def evaluate(model, X, y):
-    """Returns (accuracy %, cross-entropy loss) with dropout switched off."""
+    """Dropout을 끈 상태에서 (정확도 %, 교차 엔트로피 Loss)를 반환합니다."""
     model.eval()
     with no_grad():
         logits = model(Tensor(X))
@@ -74,33 +82,34 @@ def run(name, dropout=0.0, wd=0.0, seed=0):
         accs.append(a)
         losses.append(l)
     tr_acc, _ = evaluate(model, Xtr, ytr)
-    print(f"{name:<16} train acc {tr_acc:6.2f}%   test acc {accs[-1]:6.2f}%   test loss {losses[-1]:.3f}")
+    print(f"{pad(name, 28)} 학습 정확도 {tr_acc:6.2f}%   테스트 정확도 {accs[-1]:6.2f}%   테스트 Loss {losses[-1]:.3f}")
     return accs, losses
 
 
 if __name__ == "__main__":
+    use_korean_font()
     X_train, y_train, X_test, y_test = load_mnist()
     Xtr, ytr = X_train[:N_TRAIN], y_train[:N_TRAIN]
     Xte, yte = X_test, y_test
-    print(f"Training on {N_TRAIN} images for {EPOCHS} epochs, testing on {len(Xte)}\n")
+    print(f"학습 이미지 {N_TRAIN}장으로 {EPOCHS} 에폭 학습, 테스트 이미지 {len(Xte)}장으로 평가\n")
     curves = {
-        "baseline": run("baseline"),
-        "dropout 0.5": run("dropout 0.5", dropout=0.5),
-        "L2 wd=5e-3": run("L2 wd=5e-3", wd=5e-3),
-        "dropout + L2": run("dropout + L2", dropout=0.5, wd=1e-3),
+        "기본 (정규화 없음)": run("기본 (정규화 없음)"),
+        "Dropout 0.5": run("Dropout 0.5", dropout=0.5),
+        "L2 (wd=5e-3)": run("L2 (wd=5e-3)", wd=5e-3),
+        "Dropout 0.5 + L2 (wd=1e-3)": run("Dropout 0.5 + L2 (wd=1e-3)", dropout=0.5, wd=1e-3),
     }
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.5))
     epochs = range(1, EPOCHS + 1)
     for name, (accs, losses) in curves.items():
         axes[0].plot(epochs, accs, lw=2, label=name)
         axes[1].plot(epochs, losses, lw=2, label=name)
-    axes[0].set_ylabel("Test accuracy (%)")
-    axes[1].set_ylabel("Test loss (cross-entropy)")
+    axes[0].set_ylabel("테스트 정확도 (%)")
+    axes[1].set_ylabel("테스트 Loss (교차 엔트로피)")
     for ax in axes:
-        ax.set_xlabel("Epoch")
+        ax.set_xlabel("에폭 (Epoch)")
         ax.grid(alpha=0.3)
         ax.legend()
-    fig.suptitle(f"Regularization with only {N_TRAIN} training images (SGD + momentum)")
+    fig.suptitle(f"학습 이미지 {N_TRAIN}장만 사용했을 때의 정규화 효과 (모멘텀 SGD)")
     fig.tight_layout()
     fig.savefig("figures/bonus_regularization.png", dpi=150)
-    print("\nSaved figures/bonus_regularization.png")
+    print("\nfigures/bonus_regularization.png 저장 완료")

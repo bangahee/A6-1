@@ -1,75 +1,75 @@
-Gradient Check  (ε = 1e-5, central difference, relative error threshold 1e-7)
+기울기 검증  (ε = 1e-5, 중앙 차분, 상대 오차 기준 1e-7)
 ==============================================================================
-== 1. Basic operations (incl. broadcasting) ==
-[Pass] Op_Add (broadcast)           Analytic:  1.649236, Numerical:  1.649236, Diff: 1.12e-11
-         └─ d/dA          rel. error = 7.56e-12
-         └─ d/db          rel. error = 1.12e-11
-         └─ d/dc          rel. error = 9.03e-12
-[Pass] Op_Sub                       Analytic:  1.682870, Numerical:  1.682870, Diff: 1.15e-11
-         └─ d/dA          rel. error = 9.84e-12
-         └─ d/dB          rel. error = 1.15e-11
-         └─ d/db          rel. error = 1.38e-12
-[Pass] Op_Mul (broadcast)           Analytic: -1.156947, Numerical: -1.156947, Diff: 4.98e-12
-         └─ d/dA          rel. error = 4.98e-12
-         └─ d/dB          rel. error = 4.88e-12
-         └─ d/dc          rel. error = 1.91e-12
-[Pass] Op_Div                       Analytic: -6.302528, Numerical: -6.302528, Diff: 7.23e-11
-         └─ d/dA          rel. error = 6.33e-12
-         └─ d/dP          rel. error = 7.23e-11
-         └─ d/db          rel. error = 4.01e-12
-[Pass] Op_MatMul                    Analytic:  2.348675, Numerical:  2.348675, Diff: 4.19e-12
-         └─ d/dA          rel. error = 4.19e-12
-         └─ d/dM          rel. error = 4.18e-12
-[Pass] Op_Pow/Exp/Log               Analytic: -6.437853, Numerical: -6.437853, Diff: 2.19e-11
-         └─ d/dA          rel. error = 2.17e-11
-         └─ d/dP          rel. error = 2.19e-11
-[Pass] Op_Sum/Mean (axis)           Analytic: -0.714759, Numerical: -0.714759, Diff: 4.57e-12
-         └─ d/dA          rel. error = 4.57e-12
-         └─ d/dB          rel. error = 4.41e-12
-         └─ d/db          rel. error = 1.18e-12
-[Pass] Op_Reuse (x*x + x)           Analytic:  4.883807, Numerical:  4.883807, Diff: 8.06e-12
-         └─ d/dA          rel. error = 8.06e-12
+== 1. 기본 연산 (브로드캐스팅 포함) ==
+[통과] 연산 Add (브로드캐스팅)        해석적:  1.649236, 수치적:  1.649236, 오차: 1.12e-11
+         └─ d/dA          상대 오차 = 7.56e-12
+         └─ d/db          상대 오차 = 1.12e-11
+         └─ d/dc          상대 오차 = 9.03e-12
+[통과] 연산 Sub                       해석적:  1.682870, 수치적:  1.682870, 오차: 1.15e-11
+         └─ d/dA          상대 오차 = 9.84e-12
+         └─ d/dB          상대 오차 = 1.15e-11
+         └─ d/db          상대 오차 = 1.38e-12
+[통과] 연산 Mul (브로드캐스팅)        해석적: -1.156947, 수치적: -1.156947, 오차: 4.98e-12
+         └─ d/dA          상대 오차 = 4.98e-12
+         └─ d/dB          상대 오차 = 4.88e-12
+         └─ d/dc          상대 오차 = 1.91e-12
+[통과] 연산 Div                       해석적: -6.302528, 수치적: -6.302528, 오차: 7.23e-11
+         └─ d/dA          상대 오차 = 6.33e-12
+         └─ d/dP          상대 오차 = 7.23e-11
+         └─ d/db          상대 오차 = 4.01e-12
+[통과] 연산 MatMul                    해석적:  2.348675, 수치적:  2.348675, 오차: 4.19e-12
+         └─ d/dA          상대 오차 = 4.19e-12
+         └─ d/dM          상대 오차 = 4.18e-12
+[통과] 연산 Pow/Exp/Log               해석적: -6.437853, 수치적: -6.437853, 오차: 2.19e-11
+         └─ d/dA          상대 오차 = 2.17e-11
+         └─ d/dP          상대 오차 = 2.19e-11
+[통과] 연산 Sum/Mean (축)             해석적: -0.714759, 수치적: -0.714759, 오차: 4.57e-12
+         └─ d/dA          상대 오차 = 4.57e-12
+         └─ d/dB          상대 오차 = 4.41e-12
+         └─ d/db          상대 오차 = 1.18e-12
+[통과] 연산 재사용 (x*x + x)          해석적:  4.883807, 수치적:  4.883807, 오차: 8.06e-12
+         └─ d/dA          상대 오차 = 8.06e-12
 
-== 2. Layers ==
-[Pass] Layer Linear                 Analytic: -1.069909, Numerical: -1.069909, Diff: 2.80e-11
-         └─ d/dx          rel. error = 1.90e-11
-         └─ d/dW          rel. error = 2.09e-11
-         └─ d/db          rel. error = 2.80e-11
-[Pass] Layer ReLU                   Analytic:  1.579091, Numerical:  1.579091, Diff: 1.37e-11
-         └─ d/dx          rel. error = 1.37e-11
-[Pass] Layer Sigmoid                Analytic:  0.389585, Numerical:  0.389585, Diff: 5.46e-11
-         └─ d/dx          rel. error = 5.46e-11
-[Pass] Layer Softmax                Analytic: -0.207418, Numerical: -0.207418, Diff: 5.23e-11
-         └─ d/dx          rel. error = 5.23e-11
-[Pass] Layer Tanh                   Analytic:  1.498231, Numerical:  1.498231, Diff: 2.22e-11
-         └─ d/dx          rel. error = 2.22e-11
-[Pass] Layer LeakyReLU              Analytic:  1.579091, Numerical:  1.579091, Diff: 2.06e-11
-         └─ d/dx          rel. error = 2.06e-11
-[Pass] Layer ELU                    Analytic:  1.579091, Numerical:  1.579091, Diff: 1.21e-11
-         └─ d/dx          rel. error = 1.21e-11
-[Pass] Layer Dropout (train)        Analytic:  3.040671, Numerical:  3.040671, Diff: 9.16e-12
-         └─ d/dx          rel. error = 9.16e-12
+== 2. 레이어 ==
+[통과] 레이어 Linear                  해석적: -1.069909, 수치적: -1.069909, 오차: 2.80e-11
+         └─ d/dx          상대 오차 = 1.90e-11
+         └─ d/dW          상대 오차 = 2.09e-11
+         └─ d/db          상대 오차 = 2.80e-11
+[통과] 레이어 ReLU                    해석적:  1.579091, 수치적:  1.579091, 오차: 1.37e-11
+         └─ d/dx          상대 오차 = 1.37e-11
+[통과] 레이어 Sigmoid                 해석적:  0.389585, 수치적:  0.389585, 오차: 4.97e-11
+         └─ d/dx          상대 오차 = 4.97e-11
+[통과] 레이어 Softmax                 해석적: -0.207418, 수치적: -0.207418, 오차: 4.65e-11
+         └─ d/dx          상대 오차 = 4.65e-11
+[통과] 레이어 Tanh                    해석적:  1.498231, 수치적:  1.498231, 오차: 2.22e-11
+         └─ d/dx          상대 오차 = 2.22e-11
+[통과] 레이어 LeakyReLU               해석적:  1.579091, 수치적:  1.579091, 오차: 2.06e-11
+         └─ d/dx          상대 오차 = 2.06e-11
+[통과] 레이어 ELU                     해석적:  1.579091, 수치적:  1.579091, 오차: 1.21e-11
+         └─ d/dx          상대 오차 = 1.21e-11
+[통과] 레이어 Dropout (학습 모드)     해석적:  3.040671, 수치적:  3.040671, 오차: 9.16e-12
+         └─ d/dx          상대 오차 = 9.16e-12
 
-== 3. Loss functions ==
-[Pass] Loss MSE                     Analytic:  0.481284, Numerical:  0.481284, Diff: 8.87e-12
-         └─ d/dpred       rel. error = 8.87e-12
-[Pass] Loss BCE (via Sigmoid)       Analytic: -0.118311, Numerical: -0.118311, Diff: 1.58e-11
-         └─ d/dlogits     rel. error = 1.58e-11
-[Pass] Loss CrossEntropy            Analytic: -0.149867, Numerical: -0.149867, Diff: 5.95e-11
-         └─ d/dlogits     rel. error = 5.95e-11
+== 3. 손실 함수 ==
+[통과] 손실 MSE                       해석적:  0.481284, 수치적:  0.481284, 오차: 8.87e-12
+         └─ d/dpred       상대 오차 = 8.87e-12
+[통과] 손실 BCE (Sigmoid 경유)        해석적: -0.118311, 수치적: -0.118311, 오차: 1.58e-11
+         └─ d/dlogits     상대 오차 = 1.58e-11
+[통과] 손실 CrossEntropy              해석적: -0.149867, 수치적: -0.149867, 오차: 5.95e-11
+         └─ d/dlogits     상대 오차 = 5.95e-11
 
-== 4. End-to-end networks (every parameter) ==
-[Pass] Layer Linear_1 (in MLP)      Analytic:  0.176362, Numerical:  0.176362, Diff: 1.02e-10
-         └─ d/dW1         rel. error = 4.59e-11
-         └─ d/db1         rel. error = 1.02e-10
-[Pass] Layer Linear_2 (in MLP)      Analytic:  0.256184, Numerical:  0.256184, Diff: 8.85e-11
-         └─ d/dW2         rel. error = 8.98e-12
-         └─ d/db2         rel. error = 8.85e-11
-[Pass] MLP Tanh + CrossEntropy      Analytic:  0.112560, Numerical:  0.112560, Diff: 7.20e-11
-         └─ d/dW1         rel. error = 6.29e-11
-         └─ d/db1         rel. error = 7.20e-11
-         └─ d/dW2         rel. error = 5.70e-11
-         └─ d/db2         rel. error = 3.59e-11
+== 4. 전체 네트워크 (모든 파라미터) ==
+[통과] 레이어 Linear_1 (MLP 내부)     해석적:  0.176362, 수치적:  0.176362, 오차: 6.34e-11
+         └─ d/dW1         상대 오차 = 5.03e-11
+         └─ d/db1         상대 오차 = 6.34e-11
+[통과] 레이어 Linear_2 (MLP 내부)     해석적:  0.256184, 수치적:  0.256184, 오차: 8.85e-11
+         └─ d/dW2         상대 오차 = 8.20e-12
+         └─ d/db2         상대 오차 = 8.85e-11
+[통과] MLP Tanh + CrossEntropy        해석적:  0.259667, 수치적:  0.259667, 오차: 7.24e-11
+         └─ d/dW1         상대 오차 = 7.24e-11
+         └─ d/db1         상대 오차 = 2.93e-11
+         └─ d/dW2         상대 오차 = 5.25e-11
+         └─ d/db2         상대 오차 = 3.38e-11
 
 ==============================================================================
-All 22 gradient checks passed! Maximum difference: 1.02e-10 < 1e-07 ✓
+기울기 검사 22개 모두 통과! 최대 오차: 8.85e-11 < 1e-07 ✓

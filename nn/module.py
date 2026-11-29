@@ -1,14 +1,14 @@
 """
 nn/module.py
 ============
-Base class for every layer/model, similar in spirit to torch.nn.Module.
+모든 레이어와 모델의 기본 클래스입니다 (torch.nn.Module과 비슷한 개념).
 
-A Module:
-  * implements forward(x)
-  * can be called like a function: layer(x) -> layer.forward(x)
-  * finds its trainable parameters automatically (any Tensor attribute with
-    requires_grad=True, plus parameters of sub-modules)
-  * has a train/eval mode switch (matters for Dropout)
+Module은 다음 기능을 가집니다.
+  * forward(x)를 구현
+  * 함수처럼 호출 가능: layer(x) -> layer.forward(x)
+  * 학습 가능한 파라미터를 자동으로 찾음 (requires_grad=True인 Tensor 속성과
+    하위 모듈의 파라미터)
+  * train/eval 모드 전환 (Dropout에서 중요)
 """
 
 from core.tensor import Tensor
@@ -60,7 +60,7 @@ class Module:
 
 
 class Sequential(Module):
-    """Chains layers: Sequential(Linear(2, 8), ReLU(), Linear(8, 1))."""
+    """레이어를 순서대로 연결합니다: Sequential(Linear(2, 8), ReLU(), Linear(8, 1))"""
 
     def __init__(self, *layers):
         super().__init__()

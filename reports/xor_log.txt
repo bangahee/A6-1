@@ -1,21 +1,21 @@
-XOR | init=he optimizer=adam hidden=16
+XOR | 초기화=he 옵티마이저=adam 은닉 유닛=16
 
-Epoch   1 | loss 0.7563 | acc  50.0%
-Epoch  10 | loss 0.5290 | acc  75.0%
-Epoch  20 | loss 0.2608 | acc 100.0%
-Epoch  30 | loss 0.1051 | acc 100.0%
-Epoch  40 | loss 0.0466 | acc 100.0%
-Epoch  50 | loss 0.0220 | acc 100.0%
-Epoch  60 | loss 0.0115 | acc 100.0%
-Epoch  70 | loss 0.0070 | acc 100.0%
-Epoch  80 | loss 0.0049 | acc 100.0%
-Epoch  90 | loss 0.0038 | acc 100.0%
-Epoch 100 | loss 0.0030 | acc 100.0%
+에폭   1 | Loss 0.7563 | 정확도  50.0%
+에폭  10 | Loss 0.5290 | 정확도  75.0%
+에폭  20 | Loss 0.2608 | 정확도 100.0%
+에폭  30 | Loss 0.1051 | 정확도 100.0%
+에폭  40 | Loss 0.0466 | 정확도 100.0%
+에폭  50 | Loss 0.0220 | 정확도 100.0%
+에폭  60 | Loss 0.0115 | 정확도 100.0%
+에폭  70 | Loss 0.0070 | 정확도 100.0%
+에폭  80 | Loss 0.0049 | 정확도 100.0%
+에폭  90 | Loss 0.0038 | 정확도 100.0%
+에폭 100 | Loss 0.0030 | 정확도 100.0%
 
-Predictions:
-  [0 0] -> 0.0066  (target 0)
-  [0 1] -> 0.9987  (target 1)
-  [1 0] -> 0.9972  (target 1)
-  [1 1] -> 0.0011  (target 0)
+예측 결과:
+  [0 0] -> 0.0066  (정답 0)
+  [0 1] -> 0.9987  (정답 1)
+  [1 0] -> 0.9972  (정답 1)
+  [1 1] -> 0.0011  (정답 0)
 
-Final loss 0.0030, accuracy 100.0% -> PASS (criterion: loss < 0.1 or acc >= 95%)
+최종 Loss 0.0030, 정확도 100.0% -> 통과 (기준: Loss < 0.1 또는 정확도 >= 95%)

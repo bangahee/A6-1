@@ -29,10 +29,10 @@
 **22 / 22** 항목 모두 통과했습니다. 최대 상대 오차는 **8.85e-11**로, 기준값 1e-7보다 약 1,000배 작습니다. 전체 로그는 [`gradient_check_log.txt`](gradient_check_log.txt)에 있습니다. 일부 발췌:
 
 ```
-[Pass] Layer Linear_1 (in MLP)      Analytic:  0.176362, Numerical:  0.176362, Diff: 6.34e-11
-[Pass] Layer Linear_2 (in MLP)      Analytic:  0.256184, Numerical:  0.256184, Diff: 8.85e-11
+[통과] 레이어 Linear_1 (MLP 내부)     해석적:  0.176362, 수치적:  0.176362, 오차: 6.34e-11
+[통과] 레이어 Linear_2 (MLP 내부)     해석적:  0.256184, 수치적:  0.256184, 오차: 8.85e-11
 ...
-All 22 gradient checks passed! Maximum difference: 8.85e-11 < 1e-07 ✓
+기울기 검사 22개 모두 통과! 최대 오차: 8.85e-11 < 1e-07 ✓
 ```
 
 ## 개발 중 기울기 검증이 발견한 버그

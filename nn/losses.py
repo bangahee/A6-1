@@ -1,7 +1,7 @@
 """
 nn/losses.py
 ============
-Loss functions written purely with Tensor ops, so autograd differentiates them.
+Tensor 연산만으로 작성한 손실 함수입니다. 따라서 자동 미분이 그대로 적용됩니다.
 """
 
 import numpy as np
@@ -10,16 +10,16 @@ from core.tensor import Tensor
 
 
 def mse_loss(pred, target):
-    """Mean squared error."""
+    """평균 제곱 오차 (Mean Squared Error)."""
     target = target if isinstance(target, Tensor) else Tensor(target)
     return ((pred - target) ** 2).mean()
 
 
 def binary_cross_entropy(prob, target, eps=1e-12):
-    """BCE on probabilities (output of a Sigmoid layer).
+    """확률(Sigmoid 레이어의 출력)에 대한 이진 교차 엔트로피.
 
     L = -mean( y*log(p) + (1-y)*log(1-p) )
-    With p = 0.5 everywhere (e.g. all-zero weights) this equals ln 2 = 0.6931.
+    모든 p가 0.5이면 (예: 가중치가 모두 0) 이 값은 ln 2 = 0.6931 입니다.
     """
     target = target if isinstance(target, Tensor) else Tensor(target)
     p = prob.clip(eps, 1.0 - eps)
@@ -27,11 +27,11 @@ def binary_cross_entropy(prob, target, eps=1e-12):
 
 
 def cross_entropy(logits, labels):
-    """Softmax + negative log-likelihood, computed stably via log_softmax.
+    """Softmax + 음의 로그 우도. log_softmax로 안정적으로 계산합니다.
 
-    logits : Tensor (batch, n_classes)   raw scores (NO softmax applied)
-    labels : int array (batch,)          class indices
-    The combined gradient w.r.t. logits works out to (softmax - one_hot) / batch.
+    logits : Tensor (batch, n_classes)   원시 점수 (softmax를 적용하지 않은 값)
+    labels : int 배열 (batch,)            클래스 인덱스
+    logits에 대한 결합 기울기는 (softmax - one_hot) / batch 가 됩니다.
     """
     labels = np.asarray(labels, dtype=np.int64)
     n, c = logits.shape

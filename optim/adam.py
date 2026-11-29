@@ -1,12 +1,12 @@
 """
 optim/adam.py
 =============
-Adam (Kingma & Ba, 2015): momentum on the gradient (1st moment m) plus a
-per-parameter adaptive step size from the squared gradient (2nd moment v).
+Adam (Kingma & Ba, 2015): 기울기에 대한 모멘텀(1차 모멘트 m)과, 기울기 제곱
+(2차 모멘트 v)을 이용한 파라미터별 적응적 학습률을 결합합니다.
 
     m <- β1 m + (1-β1) g
     v <- β2 v + (1-β2) g²
-    m̂ = m / (1-β1^t),  v̂ = v / (1-β2^t)        (bias correction: m, v start at 0)
+    m̂ = m / (1-β1^t),  v̂ = v / (1-β2^t)        (편향 보정: m, v가 0에서 시작하기 때문)
     w <- w - lr * m̂ / (sqrt(v̂) + ε)
 """
 

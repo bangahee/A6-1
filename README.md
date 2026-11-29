@@ -78,7 +78,8 @@ A6-1/
 ├── train_xor.py           # XOR 학습
 ├── train_mnist.py         # MNIST 학습
 ├── experiment_init.py     # 초기화 실험 + 그래프 생성
-├── bonus_regularization.py
+├── bonus_regularization.py # 보너스: 정규화 실험
+├── plot_style.py          # 그래프 한글 폰트 설정
 ├── figures/               # 생성된 그래프
 └── reports/               # 검증 리포트, 실험 리포트, 실행 로그
 ```
@@ -197,4 +198,5 @@ for xb, yb in DataLoader(X_train, y_train, batch_size=64, shuffle=True):
 ## 준수한 제약 사항
 
 * 구현에는 NumPy만 사용했습니다. PyTorch와 TensorFlow는 사용하지 않았습니다.
+* 그래프의 한글은 `plot_style.py`가 운영체제에 맞는 한글 폰트(macOS: AppleGothic, Windows: 맑은 고딕, Linux: 나눔고딕/Noto Sans CJK KR)를 자동으로 선택하여 표시합니다.
 * 데이터 로더는 직접 구현했습니다. MNIST IDX 파일은 `struct`와 `np.frombuffer`로 바이트 단위로 직접 파싱하며, 다운로드에는 `urllib`과 `gzip`만 사용합니다.

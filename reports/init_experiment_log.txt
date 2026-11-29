@@ -1,26 +1,26 @@
-Initialization experiments (mean over 5 seeds)
+가중치 초기화 실험 (시드 5개 평균)
 ======================================================================================
 
-A) XOR, 2-16-1 ReLU network, Adam lr=0.05 (mission network)
-Initialization            Epoch 5 Loss  Epoch 50 Loss  Epoch 100 Loss  Converged?
-Zero Init                       0.6931         0.6931          0.6931  No (stuck - no change)
-Random Init N(0,1)              0.5925         0.0663          0.0134  Yes (loss<0.1 at epoch 41)
-He Init                         0.5960         0.0404          0.0092  Yes (loss<0.1 at epoch 35)
-Xavier Init (optional)          0.6347         0.0191          0.0046  Yes (loss<0.1 at epoch 32)
+A) XOR, 2-16-1 ReLU 네트워크, Adam lr=0.05 (미션 네트워크)
+초기화 방식                  에폭 5 Loss   에폭 50 Loss   에폭 100 Loss  수렴 여부
+Zero 초기화                       0.6931         0.6931          0.6931  아니오 (정체 - 변화 없음)
+Random 초기화 N(0,1)              0.5925         0.0663          0.0134  예 (41 에폭에서 Loss < 0.1)
+He 초기화                         0.5960         0.0404          0.0092  예 (35 에폭에서 Loss < 0.1)
+Xavier 초기화 (선택)              0.6347         0.0191          0.0046  예 (32 에폭에서 Loss < 0.1)
 
-B) XOR, 2-64-64-64-64-1 ReLU network, SGD lr=0.1 (deeper)
-Initialization            Epoch 5 Loss  Epoch 50 Loss  Epoch 100 Loss  Converged?
-Zero Init                       0.6931         0.6931          0.6931  No (stuck - no change)
-Random Init N(0,1)              5.6934         5.6419          5.6090  No
-He Init                         0.3550         0.0573          0.0148  Yes (loss<0.1 at epoch 33)
-Xavier Init (optional)          0.6730         0.4741          0.1099  No
+B) XOR, 2-64-64-64-64-1 ReLU 네트워크, SGD lr=0.1 (깊은 네트워크)
+초기화 방식                  에폭 5 Loss   에폭 50 Loss   에폭 100 Loss  수렴 여부
+Zero 초기화                       0.6931         0.6931          0.6931  아니오 (정체 - 변화 없음)
+Random 초기화 N(0,1)              5.6934         5.6419          5.6090  아니오
+He 초기화                         0.3550         0.0573          0.0148  예 (33 에폭에서 Loss < 0.1)
+Xavier 초기화 (선택)              0.6730         0.4741          0.1099  아니오
 
-C) 10-layer ReLU network (width 256) at initialization
-Initialization            act std L1  act std L10  grad std L1  grad std L10
-Random Init N(0,1)              9.31     3.83e+10      1.1e+08      1.24e+08
-Xavier Init (optional)         0.582       0.0348       0.0016       0.00181
-He Init                        0.823         1.11       0.0363        0.0409
-Zero Init: every activation and every weight gradient is exactly 0.
+C) 초기화 직후 10층 ReLU 네트워크 (너비 256)
+초기화 방식                 활성값 std 1층  활성값 std 10층  기울기 std 1층  기울기 std 10층
+Random 초기화 N(0,1)                  9.31         3.83e+10         1.1e+08         1.24e+08
+Xavier 초기화 (선택)                 0.582           0.0348          0.0016          0.00181
+He 초기화                            0.823             1.11          0.0363           0.0409
+Zero 초기화: 모든 활성값과 모든 가중치 기울기가 정확히 0입니다.
 
-Zero Init failure check: loss at epoch 1 = 0.6931, epoch 50 = 0.6931 -> reproduced (no decrease) ✓
-He Init XOR check: loss at epoch 100 = 0.0092 -> PASS (< 0.1) ✓
+Zero 초기화 실패 확인: 1 에폭 Loss = 0.6931, 50 에폭 Loss = 0.6931 -> 재현 성공 (감소 없음) ✓
+He 초기화 XOR 확인: 100 에폭 Loss = 0.0092 -> 통과 (< 0.1) ✓

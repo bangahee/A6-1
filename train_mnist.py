@@ -1,17 +1,17 @@
 """
 train_mnist.py
 ==============
-MNIST digit classification with the framework.
+프레임워크로 MNIST 손글씨 숫자를 분류합니다.
 
-Model : Linear(784,128) -> ReLU -> Linear(128,10)   (He init)
-Loss  : cross-entropy (log-softmax inside, for numerical stability)
-Optim : Adam, lr 1e-3, mini-batches of 64
-Data  : raw IDX files downloaded and parsed by data/mnist.py (no torch/keras)
+모델  : Linear(784,128) -> ReLU -> Linear(128,10)   (He 초기화)
+손실  : 교차 엔트로피 (수치 안정성을 위해 내부에서 log-softmax 사용)
+최적화: Adam, lr 1e-3, 미니배치 크기 64
+데이터: data/mnist.py가 원본 IDX 파일을 다운로드하고 직접 파싱 (torch/keras 미사용)
 
-Pass criterion: >= 80% test accuracy after 1 epoch.
+통과 기준: 1 에폭 후 테스트 정확도 >= 80%.
 
-Usage:
-    python train_mnist.py                       # 1 epoch
+사용법:
+    python train_mnist.py                       # 1 에폭
     python train_mnist.py --epochs 3 --dropout 0.2 --weight-decay 1e-4
 """
 
@@ -35,7 +35,7 @@ def build_model(hidden=128, dropout=0.0, init="he", rng=None):
 
 
 def evaluate(model, X, y, batch_size=1000):
-    model.eval()  # turns Dropout off
+    model.eval()  # Dropout 비활성화
     correct = 0
     with no_grad():
         for i in range(0, len(X), batch_size):
@@ -46,7 +46,7 @@ def evaluate(model, X, y, batch_size=1000):
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Train an MLP on MNIST")
+    ap = argparse.ArgumentParser(description="MNIST로 MLP 학습")
     ap.add_argument("--epochs", type=int, default=1)
     ap.add_argument("--batch-size", type=int, default=64)
     ap.add_argument("--lr", type=float, default=1e-3)
@@ -59,7 +59,7 @@ def main():
 
     rng = np.random.default_rng(args.seed)
     X_train, y_train, X_test, y_test = load_mnist()
-    print(f"Loaded MNIST: train {X_train.shape}, test {X_test.shape}")
+    print(f"MNIST 로드 완료: 학습 {X_train.shape}, 테스트 {X_test.shape}")
 
     model = build_model(args.hidden, args.dropout, rng=rng)
     Opt = Adam if args.optimizer == "adam" else SGD
@@ -75,13 +75,13 @@ def main():
             opt.step()
             running += loss.item()
             if step % 200 == 0:
-                print(f"  epoch {epoch} step {step:4d}/{len(loader)} | loss {running / 200:.4f}")
+                print(f"  에폭 {epoch} 스텝 {step:4d}/{len(loader)} | Loss {running / 200:.4f}")
                 running = 0.0
         test_acc = evaluate(model, X_test, y_test)
-        print(f"Epoch {epoch}: test accuracy {test_acc:.2f}%  ({time.time() - t0:.1f}s)")
+        print(f"에폭 {epoch}: 테스트 정확도 {test_acc:.2f}%  ({time.time() - t0:.1f}초)")
 
-    print(f"\nResult after {args.epochs} epoch(s): {test_acc:.2f}% -> "
-          f"{'PASS' if test_acc >= 80 else 'FAIL'} (criterion: >= 80% after 1 epoch)")
+    print(f"\n{args.epochs} 에폭 후 결과: {test_acc:.2f}% -> "
+          f"{'통과' if test_acc >= 80 else '실패'} (기준: 1 에폭 후 >= 80%)")
 
 
 if __name__ == "__main__":

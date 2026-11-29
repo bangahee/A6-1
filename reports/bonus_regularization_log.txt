@@ -1,8 +1,8 @@
-Training on 1000 images for 60 epochs, testing on 10000
+학습 이미지 1000장으로 60 에폭 학습, 테스트 이미지 10000장으로 평가
 
-baseline         train acc 100.00%   test acc  88.83%   test loss 0.516
-dropout 0.5      train acc 100.00%   test acc  90.66%   test loss 0.520
-L2 wd=5e-3       train acc 100.00%   test acc  89.03%   test loss 0.361
-dropout + L2     train acc 100.00%   test acc  90.65%   test loss 0.367
+기본 (정규화 없음)           학습 정확도 100.00%   테스트 정확도  88.83%   테스트 Loss 0.516
+Dropout 0.5                  학습 정확도 100.00%   테스트 정확도  90.66%   테스트 Loss 0.520
+L2 (wd=5e-3)                 학습 정확도 100.00%   테스트 정확도  89.03%   테스트 Loss 0.361
+Dropout 0.5 + L2 (wd=1e-3)   학습 정확도 100.00%   테스트 정확도  90.65%   테스트 Loss 0.367
 
-Saved figures/bonus_regularization.png
+figures/bonus_regularization.png 저장 완료

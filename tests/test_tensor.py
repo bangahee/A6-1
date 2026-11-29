@@ -1,6 +1,6 @@
 """
-Small unit tests for the trickiest parts of the engine.
-Run with:  python -m unittest discover tests -v
+엔진에서 가장 까다로운 부분에 대한 단위 테스트입니다.
+실행 방법:  python -m unittest discover tests -v
 """
 
 import unittest
@@ -24,14 +24,14 @@ class TestAutograd(unittest.TestCase):
 
     def test_gradient_accumulates_when_reused(self):
         x = Tensor(4.0, requires_grad=True)
-        (x * x).backward()  # d(x^2)/dx = 2x = 8, from TWO uses of x
+        (x * x).backward()  # d(x^2)/dx = 2x = 8, x가 두 번 사용된 것에서 누적
         self.assertAlmostEqual(x.grad.item(), 8.0)
 
     def test_broadcast_bias_gradient_is_summed(self):
         x = Tensor(np.ones((5, 3)))
         b = Tensor(np.zeros(3), requires_grad=True)
         (x + b).sum().backward()
-        np.testing.assert_allclose(b.grad, [5.0, 5.0, 5.0])  # used 5 times each
+        np.testing.assert_allclose(b.grad, [5.0, 5.0, 5.0])  # 각 값이 5번씩 사용됨
 
     def test_matmul_shapes(self):
         A = Tensor(np.random.randn(4, 3), requires_grad=True)
@@ -70,10 +70,10 @@ class TestLayers(unittest.TestCase):
         d = Dropout(0.5, rng=np.random.default_rng(0))
         x = Tensor(np.ones((1000, 100)))
         out = d(x).data
-        self.assertTrue(np.isin(out, [0.0, 2.0]).all())  # inverted scaling 1/(1-p)
-        self.assertAlmostEqual(out.mean(), 1.0, places=1)  # expectation preserved
+        self.assertTrue(np.isin(out, [0.0, 2.0]).all())  # inverted 스케일링 1/(1-p)
+        self.assertAlmostEqual(out.mean(), 1.0, places=1)  # 기댓값 유지
         d.eval()
-        np.testing.assert_array_equal(d(x).data, x.data)  # identity at test time
+        np.testing.assert_array_equal(d(x).data, x.data)  # 테스트 시에는 항등 함수
 
 
 class TestDataLoader(unittest.TestCase):

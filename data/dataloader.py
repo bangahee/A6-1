@@ -1,20 +1,20 @@
 """
 data/dataloader.py
 ==================
-A minimal hand-written mini-batch loader (no torch.utils.data allowed).
+직접 구현한 최소한의 미니배치 로더 (torch.utils.data 사용 불가).
 """
 
 import numpy as np
 
 
 class DataLoader:
-    """Iterates over (X_batch, y_batch) pairs of NumPy arrays.
+    """(X_batch, y_batch) NumPy 배열 쌍을 순회합니다.
 
-    Each epoch (each `for` loop over the loader) reshuffles if shuffle=True.
+    shuffle=True이면 매 에폭(로더에 대한 각 `for` 루프)마다 다시 섞습니다.
     """
 
     def __init__(self, X, y, batch_size=64, shuffle=True, drop_last=False, rng=None):
-        assert len(X) == len(y), "X and y must have the same length"
+        assert len(X) == len(y), "X와 y의 길이가 같아야 합니다"
         self.X, self.y = X, y
         self.batch_size = batch_size
         self.shuffle = shuffle
