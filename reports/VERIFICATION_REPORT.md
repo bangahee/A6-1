@@ -1,38 +1,32 @@
-# Verification Report — Gradient Checking
+# 검증 리포트 — 기울기 검증 (Gradient Checking)
 
-## Purpose
+## 목적
 
-Backpropagation bugs are silent. A wrong sign or a missing broadcast reduction
-still produces *a* number, and training may even appear to work, just worse.
-Gradient checking compares every analytic gradient produced by `backward()`
-with an independent numerical estimate, so a bug in the chain-rule code shows
-up as a large mismatch.
+역전파 버그는 눈에 보이지 않습니다. 부호가 틀리거나 브로드캐스팅 합산이 빠져도 *어떤* 숫자는 계속 나오고, 학습이 겉으로는 되는 것처럼 보이지만 성능만 떨어질 수 있습니다. 기울기 검증은 `backward()`가 계산한 모든 해석적 기울기(Analytic Gradient)를 독립적인 수치 기울기(Numerical Gradient)와 비교합니다. 따라서 연쇄 법칙 코드에 버그가 있으면 큰 오차로 드러납니다.
 
-## Method
+## 방법
 
-| Item | Choice | Reason |
+| 항목 | 선택 | 이유 |
 |---|---|---|
-| Numerical gradient | central difference `[f(x+ε) − f(x−ε)] / 2ε` | error O(ε²) instead of O(ε) for the one-sided version |
-| ε | `1e-5` | as specified by the mission |
-| Metric | relative error `‖a − n‖ / max(‖a‖ + ‖n‖, 1e-12)` | scale-free, so a large and a small gradient are judged fairly |
-| Threshold | `< 1e-7` for every checked tensor | mission requirement |
-| Precision | float64 everywhere | float32 cannot resolve 1e-7 relative error |
-| Vector outputs | loss `L = sum(out ⊙ R)`, with fixed random `R` | every output element affects L differently, so no gradient term can hide |
-| ReLU-type inputs | values pushed to `|x| ≥ 0.1` | the kink at 0 is not differentiable, so the numeric estimate would be meaningless there |
-| Dropout | RNG re-seeded before every forward | the mask must be identical on every evaluation of f |
+| 수치 기울기 | 중앙 차분 `[f(x+ε) − f(x−ε)] / 2ε` | 오차가 O(ε²)로, 한쪽 차분의 O(ε)보다 작음 |
+| ε | `1e-5` | 미션 명세 |
+| 지표 | 상대 오차 `‖a − n‖ / max(‖a‖ + ‖n‖, 1e-12)` | 크기에 무관하므로 큰 기울기와 작은 기울기를 공정하게 비교 가능 |
+| 기준 | 검사한 모든 텐서에서 `< 1e-7` | 미션 요구 사항 |
+| 정밀도 | 전체 float64 | float32로는 1e-7 수준의 상대 오차를 구분할 수 없음 |
+| 벡터 출력 | 손실 `L = sum(out ⊙ R)`, `R`은 고정된 난수 | 모든 출력 원소가 L에 서로 다르게 기여하므로 숨는 기울기 항이 없음 |
+| ReLU 계열 입력 | 값을 `|x| ≥ 0.1`이 되도록 조정 | 0의 꺾이는 지점은 미분 불가능하여 수치 추정이 무의미함 |
+| Dropout | 순전파마다 난수 생성기를 다시 시드 | f를 계산할 때마다 마스크가 동일해야 함 |
 
-## Coverage (22 checks)
+## 검사 범위 (22개 항목)
 
-1. **Operations:** add, sub, mul, div with row and column broadcasting, matmul, pow/exp/log, sum/mean over an axis, and a tensor reused twice (gradient accumulation).
-2. **Layers:** Linear (x, W, b), ReLU, Sigmoid, Softmax, plus the bonus layers Tanh, LeakyReLU, ELU, and Dropout.
-3. **Losses:** MSE, binary cross-entropy through a Sigmoid, and softmax cross-entropy.
-4. **Networks end to end:** every parameter of the XOR MLP (Linear_1, Linear_2), and a Tanh + cross-entropy MLP with Xavier init.
+1. **기본 연산**: 행·열 브로드캐스팅을 포함한 덧셈, 뺄셈, 곱셈, 나눗셈, 행렬 곱, 거듭제곱/지수/로그, 축 방향 합/평균, 두 번 재사용되는 텐서(기울기 누적).
+2. **레이어**: Linear (x, W, b), ReLU, Sigmoid, Softmax, 보너스 레이어인 Tanh, LeakyReLU, ELU, Dropout.
+3. **손실 함수**: MSE, Sigmoid를 거친 이진 교차 엔트로피, Softmax 교차 엔트로피.
+4. **전체 네트워크**: XOR MLP의 모든 파라미터(Linear_1, Linear_2), Xavier 초기화를 사용한 Tanh + 교차 엔트로피 MLP.
 
-## Result
+## 결과
 
-All **22 / 22** checks passed. The maximum relative error is **8.85e-11**,
-about three orders of magnitude below the 1e-7 threshold. The full log is in
-[`gradient_check_log.txt`](gradient_check_log.txt). Excerpt:
+**22 / 22** 항목 모두 통과했습니다. 최대 상대 오차는 **8.85e-11**로, 기준값 1e-7보다 약 1,000배 작습니다. 전체 로그는 [`gradient_check_log.txt`](gradient_check_log.txt)에 있습니다. 일부 발췌:
 
 ```
 [Pass] Layer Linear_1 (in MLP)      Analytic:  0.176362, Numerical:  0.176362, Diff: 6.34e-11
@@ -41,10 +35,6 @@ about three orders of magnitude below the 1e-7 threshold. The full log is in
 All 22 gradient checks passed! Maximum difference: 8.85e-11 < 1e-07 ✓
 ```
 
-## What the check caught during development
+## 개발 중 기울기 검증이 발견한 버그
 
-The first run of the loss checks crashed. A constant created by an operation
-(for example `-target` inside `mse_loss`) was placed in the graph with no
-gradient, and its backward closure ran on `grad = None`. The fix was to make
-`backward()` skip nodes that never received a gradient. A unit test
-(`test_constants_get_no_grad`) now guards this case.
+손실 함수 검사를 처음 실행했을 때 오류가 발생했습니다. 연산으로 만들어진 상수(예: `mse_loss` 내부의 `-target`)가 기울기 없이 계산 그래프에 포함되어 있었고, 그 역전파 클로저가 `grad = None` 상태에서 실행되었기 때문입니다. 기울기를 받지 않은 노드는 `backward()`에서 건너뛰도록 수정했습니다. 이 경우는 이제 단위 테스트(`test_constants_get_no_grad`)로 보호됩니다.

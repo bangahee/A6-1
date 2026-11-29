@@ -1,111 +1,77 @@
-# Experiment Report — Weight Initialization
+# 실험 리포트 — 가중치 초기화 (Weight Initialization)
 
-All curves are the **mean over 5 random seeds**, and the shaded areas show min/max.
-Reproduce everything with `python experiment_init.py`. The raw output is in
-[`init_experiment_log.txt`](init_experiment_log.txt).
+모든 곡선은 **무작위 시드 5개의 평균**이며, 음영은 최솟값~최댓값 범위입니다. 모든 결과는 `python experiment_init.py`로 재현할 수 있습니다. 원본 출력은 [`init_experiment_log.txt`](init_experiment_log.txt)에 있습니다.
 
-## A) Required comparison: the mission's XOR network
+## A) 필수 비교 실험: 미션의 XOR 네트워크
 
-Network `2 → 16 → 1` (ReLU hidden, Sigmoid output), BCE loss, Adam lr 0.05, full batch, 100 epochs.
+네트워크 `2 → 16 → 1` (은닉층 ReLU, 출력층 Sigmoid), BCE 손실, Adam lr 0.05, 전체 배치, 100 Epoch.
 
-![init comparison](../figures/init_comparison.png)
+![초기화 비교](../figures/init_comparison.png)
 
-| Initialization | Epoch 5 Loss | Epoch 50 Loss | Epoch 100 Loss | Converged? |
+| 초기화 방식 | Epoch 5 Loss | Epoch 50 Loss | Epoch 100 Loss | 수렴 여부 |
 |---|---|---|---|---|
-| Zero | 0.6931 | 0.6931 | 0.6931 | **No (stuck)** |
-| Random N(0,1) | 0.5925 | 0.0663 | 0.0134 | Yes (loss < 0.1 at epoch 41) |
-| He | 0.5960 | 0.0404 | 0.0092 | **Yes (loss < 0.1 at epoch 35)** |
-| Xavier (optional) | 0.6347 | 0.0191 | 0.0046 | Yes (loss < 0.1 at epoch 32) |
+| Zero | 0.6931 | 0.6931 | 0.6931 | **아니오 (정체)** |
+| Random N(0,1) | 0.5925 | 0.0663 | 0.0134 | 예 (41 Epoch에서 Loss < 0.1) |
+| He | 0.5960 | 0.0404 | 0.0092 | **예 (35 Epoch에서 Loss < 0.1)** |
+| Xavier (선택) | 0.6347 | 0.0191 | 0.0046 | 예 (32 Epoch에서 Loss < 0.1) |
 
-**Zero Init fails exactly as theory predicts.** With every weight equal to 0:
+**Zero 초기화는 이론대로 정확히 실패합니다.** 모든 가중치가 0이면 다음과 같은 일이 일어납니다.
 
-* every hidden pre-activation is 0, so ReLU outputs 0, the network outputs sigmoid(0) = 0.5 for every input, and the loss is −ln 0.5 = **ln 2 = 0.6931**;
-* the gradient for the output weights is `hᵀ(p − y)` with h = 0, so it is 0. The gradient flowing into the hidden layer is multiplied by W₂ = 0, so it is also 0. On balanced XOR, the output bias gradient `mean(p − y) = 0.5 − 0.5` is 0 too.
+* 모든 은닉층 입력이 0이므로 ReLU 출력도 0이고, 네트워크는 모든 입력에 대해 sigmoid(0) = 0.5를 출력합니다. Loss는 −ln 0.5 = **ln 2 = 0.6931**입니다.
+* 출력층 가중치의 기울기는 `hᵀ(p − y)`인데 h = 0이므로 0입니다. 은닉층으로 흘러가는 기울기는 W₂ = 0과 곱해지므로 역시 0입니다. 균형 잡힌 XOR에서는 출력층 편향의 기울기 `mean(p − y) = 0.5 − 0.5`도 0입니다.
 
-Nothing ever moves, and the loss is identical at epoch 1, 50, and 100 (**the failure
-criterion is reproduced**). Even without ReLU's zero gradient, identical neurons
-would receive identical updates and stay identical forever. This is the
-**symmetry problem**: random initialization exists to break it.
+어떤 값도 변하지 않으며, Loss는 1, 50, 100 Epoch에서 모두 같습니다 (**실패 기준 재현 완료**). ReLU의 기울기가 0이 아니더라도, 동일한 뉴런은 동일한 업데이트를 받아 영원히 동일하게 남습니다. 이것이 **대칭성(Symmetry) 문제**이며, 무작위 초기화는 바로 이 대칭을 깨기 위해 존재합니다.
 
-**Random vs He looks close here, and that is expected.** He's standard deviation
-is √(2 / n_in). The first layer has only 2 inputs, so He gives √(2/2) = **1**,
-the same as N(0,1). The networks differ only in the second layer, and the gap
-is small. Random is still the least stable: its band is the widest, and its
-mean loss at epoch 1 is the highest, because some seeds start with large,
-saturated outputs. He converges faster on average (epoch 35 vs 41) and reaches
-the **mission target of loss < 0.1 within 100 epochs on every seed**.
+**여기서 Random과 He가 비슷해 보이는 것은 예상된 결과입니다.** He 초기화의 표준편차는 √(2 / n_in)입니다. 첫 번째 층의 입력은 2개뿐이므로 He는 √(2/2) = **1**로, N(0,1)과 같습니다. 두 네트워크는 두 번째 층에서만 차이가 나므로 결과 차이도 작습니다. 그래도 Random이 가장 불안정합니다. 음영 범위가 가장 넓고, 일부 시드가 큰 포화 출력으로 시작하기 때문에 1 Epoch의 평균 Loss가 가장 높습니다. He는 평균적으로 더 빨리 수렴하며(35 Epoch vs 41 Epoch), **모든 시드에서 100 Epoch 내 Loss < 0.1이라는 미션 목표를 달성**했습니다.
 
-## B) A deeper network makes the difference obvious
+## B) 더 깊은 네트워크에서는 차이가 뚜렷해집니다
 
-Network `2 → 64 → 64 → 64 → 64 → 1` (ReLU), SGD lr 0.1, 100 epochs.
+네트워크 `2 → 64 → 64 → 64 → 64 → 1` (ReLU), SGD lr 0.1, 100 Epoch.
 
-![deep init comparison](../figures/init_comparison_deep.png)
+![깊은 네트워크 초기화 비교](../figures/init_comparison_deep.png)
 
-| Initialization | Epoch 5 Loss | Epoch 50 Loss | Epoch 100 Loss | Converged? |
+| 초기화 방식 | Epoch 5 Loss | Epoch 50 Loss | Epoch 100 Loss | 수렴 여부 |
 |---|---|---|---|---|
-| Zero | 0.6931 | 0.6931 | 0.6931 | No (stuck) |
-| Random N(0,1) | 5.6934 | 5.6419 | 5.6090 | **No (exploded / saturated)** |
-| He | 0.3550 | 0.0573 | 0.0148 | **Yes (loss < 0.1 at epoch 33)** |
-| Xavier (optional) | 0.6730 | 0.4741 | 0.1099 | No (slow) |
+| Zero | 0.6931 | 0.6931 | 0.6931 | 아니오 (정체) |
+| Random N(0,1) | 5.6934 | 5.6419 | 5.6090 | **아니오 (폭주 / 포화)** |
+| He | 0.3550 | 0.0573 | 0.0148 | **예 (33 Epoch에서 Loss < 0.1)** |
+| Xavier (선택) | 0.6730 | 0.4741 | 0.1099 | 아니오 (느림) |
 
-With 64 inputs per layer, N(0,1) is about √(64/2) ≈ 5.7× too large *per layer*.
-Activations grow layer after layer, the final logit becomes huge, the sigmoid
-saturates at 0 or 1, and confident wrong predictions give a loss of about 5.6.
-In saturation, the sigmoid's gradient is about 0, so training cannot recover.
-Xavier is designed for symmetric activations. Under ReLU, which zeroes half
-the signal, it shrinks the signal at each layer and learns slowly. He corrects
-for exactly that factor of 2.
+층마다 입력이 64개이면, N(0,1)은 *층마다* 약 √(64/2) ≈ 5.7배 너무 큽니다. 활성값이 층을 거칠수록 커지고, 마지막 로짓이 매우 커져 Sigmoid가 0 또는 1로 포화됩니다. 확신에 찬 틀린 예측 때문에 Loss가 약 5.6이 됩니다. 포화 상태에서는 Sigmoid의 기울기가 거의 0이므로 학습이 회복되지 못합니다. Xavier는 대칭적인 활성화 함수용으로 설계되었습니다. 신호의 절반을 0으로 만드는 ReLU에서는 층마다 신호가 줄어들어 학습이 느립니다. He는 바로 그 2배를 보정합니다.
 
-## C) Why: activation and gradient scale per layer
+## C) 원인 분석: 층별 활성값과 기울기의 크기
 
-A 10-layer, 256-wide ReLU network at initialization (no training):
+초기화 직후(학습 전)의 10층, 너비 256 ReLU 네트워크:
 
-![activation and gradient stats](../figures/activation_gradient_stats.png)
+![활성값 및 기울기 통계](../figures/activation_gradient_stats.png)
 
-| Initialization | activation std, layer 1 | activation std, layer 10 | weight-grad std, layer 1 | weight-grad std, layer 10 |
+| 초기화 방식 | 활성값 표준편차, 1층 | 활성값 표준편차, 10층 | 가중치 기울기 표준편차, 1층 | 가중치 기울기 표준편차, 10층 |
 |---|---|---|---|---|
 | Random N(0,1) | 9.31 | **3.8 × 10¹⁰** | 1.1 × 10⁸ | 1.2 × 10⁸ |
 | Xavier | 0.582 | **0.035** | 0.0016 | 0.0018 |
 | He | 0.823 | **1.11** | 0.036 | 0.041 |
 | Zero | 0 | 0 | 0 | 0 |
 
-* **Random N(0,1): exploding.** Each layer multiplies the scale by about √(256/2) ≈ 11, and the gradients are equally huge. One SGD step would destroy the weights.
-* **Xavier under ReLU: vanishing.** The signal shrinks by roughly 1/√2 per layer, so deep layers see almost nothing and gradients are tiny.
-* **He: stable.** Activation and gradient scales stay roughly constant from layer 1 to layer 10. This is what "variance-preserving initialization" means.
-* **Zero: dead.** Everything is exactly 0.
+* **Random N(0,1): 폭주(Exploding).** 층마다 크기가 약 √(256/2) ≈ 11배씩 커지고, 기울기도 똑같이 거대합니다. SGD 한 번만으로 가중치가 망가집니다.
+* **ReLU에서의 Xavier: 소실(Vanishing).** 신호가 층마다 약 1/√2씩 줄어들어 깊은 층에는 거의 아무것도 전달되지 않고, 기울기도 매우 작습니다.
+* **He: 안정적.** 활성값과 기울기의 크기가 1층부터 10층까지 거의 일정하게 유지됩니다. 이것이 "분산을 보존하는 초기화"의 의미입니다.
+* **Zero: 죽은 네트워크.** 모든 값이 정확히 0입니다.
 
-## Conclusion
+## 결론
 
-Zero Initialization fails because of **symmetry**. All neurons compute and
-learn the same thing, and with ReLU the gradient is exactly zero, so the loss
-stays at ln 2 = 0.6931. Random N(0,1) breaks symmetry but ignores layer width.
-In a 2-input network this is harmless, but in a realistic network the variance
-compounds layer by layer into **exploding activations and gradients**, sigmoid
-saturation, and a stuck loss. He Initialization scales the variance by 2/n_in,
-which compensates for ReLU discarding half the signal. It keeps activations
-and gradients at a stable scale through depth, and it gave the fastest, most
-reliable convergence in both experiments.
+Zero 초기화는 **대칭성** 때문에 실패합니다. 모든 뉴런이 같은 값을 계산하고 같은 방식으로 학습하며, ReLU에서는 기울기가 정확히 0이므로 Loss가 ln 2 = 0.6931에 머뭅니다. Random N(0,1)은 대칭성은 깨지만 층의 너비를 고려하지 않습니다. 입력이 2개인 네트워크에서는 문제가 없지만, 현실적인 네트워크에서는 분산이 층마다 누적되어 **활성값과 기울기가 폭주**하고, Sigmoid가 포화되며, Loss가 멈춥니다. He 초기화는 분산을 2/n_in으로 조정하여 ReLU가 신호의 절반을 버리는 것을 보정합니다. 깊이가 깊어져도 활성값과 기울기를 안정적인 크기로 유지하며, 두 실험 모두에서 가장 빠르고 안정적으로 수렴했습니다.
 
-## Bonus: regularization
+## 보너스: 정규화 (Regularization)
 
-Run `python bonus_regularization.py`. This trains on only 1,000 MNIST images
-with a 784-512-512-10 network for 60 epochs using SGD with momentum, so every
-model reaches 100% training accuracy.
+`python bonus_regularization.py`로 실행합니다. MNIST 이미지 1,000장만으로 784-512-512-10 네트워크를 모멘텀 SGD로 60 Epoch 학습하므로, 모든 모델이 학습 정확도 100%에 도달합니다.
 
-![regularization](../figures/bonus_regularization.png)
+![정규화](../figures/bonus_regularization.png)
 
-| Setting | Train acc | Test acc | Test loss |
+| 설정 | 학습 정확도 | 테스트 정확도 | 테스트 Loss |
 |---|---|---|---|
-| Baseline | 100% | 88.83% | 0.516 |
+| 기본 (정규화 없음) | 100% | 88.83% | 0.516 |
 | Dropout 0.5 | 100% | **90.66%** | 0.520 |
 | L2, wd = 5e-3 | 100% | 89.03% | **0.361** |
 | Dropout 0.5 + L2 1e-3 | 100% | **90.65%** | **0.367** |
 
-Dropout improves test accuracy by about 1.8 points: it stops units from
-co-adapting, which acts like training an ensemble. L2 barely changes accuracy
-but lowers test loss by about 30%. Smaller weights give less extreme logits, so
-the model is less *confidently wrong* on unseen images. Combining both gets
-both benefits. These runs used SGD on purpose. Adding λW to the gradient
-interacts poorly with Adam's per-parameter scaling, which is why AdamW
-decouples weight decay. A first attempt with Adam showed no measurable
-regularization effect.
+Dropout은 테스트 정확도를 약 1.8%p 높였습니다. 뉴런들이 서로에게 과도하게 의존하는 것(co-adaptation)을 막아 앙상블을 학습하는 것과 비슷한 효과를 냅니다. L2는 정확도는 거의 바꾸지 않았지만 테스트 Loss를 약 30% 낮췄습니다. 가중치가 작아지면 로짓이 덜 극단적이 되어, 처음 보는 이미지에 대해 *확신에 찬 오답*을 덜 내기 때문입니다. 두 가지를 함께 사용하면 두 효과를 모두 얻습니다. 이 실험에는 의도적으로 SGD를 사용했습니다. 기울기에 λW를 더하는 방식은 Adam의 파라미터별 스케일링과 잘 맞지 않으며, 이 때문에 AdamW가 가중치 감쇠를 분리합니다. 처음 Adam으로 시도했을 때는 정규화 효과가 측정되지 않았습니다.
