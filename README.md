@@ -67,7 +67,7 @@ python bonus_regularization.py
 | `experiment_init.py` | `figures/init_comparison.png`, `figures/init_comparison_deep.png`, `figures/activation_gradient_stats.png`, `reports/init_experiment_log.txt`, `reports/init_experiment_curves.json` |
 | `bonus_regularization.py` | `figures/bonus_regularization.png` |
 
-`gradient_check.py`는 학습과 분리된 검증 스크립트입니다. 레이어나 연산을 새로 추가하거나 `core/tensor.py`의 역전파 코드를 수정한 뒤, 학습을 돌리기 **전에** 실행하여 기울기가 올바른지 먼저 확인합니다.
+`gradient_check.py`는 학습과 분리된 검증 스크립트입니다. 레이어나 연산을 새로 추가하거나 `core/tensor.py`의 역전파 코드를 수정한 뒤, 학습을 돌리기 **전에** 실행하여 기울기가 올바른지 먼저 확인합니다. 수치 미분은 파라미터 원소 하나마다 순전파를 2번(f(x+ε), f(x−ε)) 실행해야 하므로, 파라미터가 P개이면 순전파 2P번이 필요합니다(MNIST 모델 기준 한 스텝에 약 20만 번). 그래서 학습에는 역전파를 사용하고, 수치 미분은 작은 텐서로 정확성을 확인하는 데에만 사용합니다. 자세한 내용은 [`reports/VERIFICATION_REPORT.md`](reports/VERIFICATION_REPORT.md)를 참고하세요.
 
 ## 재현성 (Seed)
 
@@ -218,10 +218,11 @@ for xb, yb in DataLoader(X_train, y_train, batch_size=64, shuffle=True):
 | Zero | 0.6931 | 0.6931 | 0.6931 | 아니오 (정체) |
 | Random N(0,1) | 0.5925 | 0.0663 | 0.0134 | 예 (41 Epoch) |
 | He | 0.5960 | 0.0404 | 0.0092 | 예 (35 Epoch) |
+| Xavier (선택) | 0.6347 | 0.0191 | 0.0046 | 예 (32 Epoch) |
 
 * **Zero**: 모든 뉴런이 동일해지고 모든 기울기가 정확히 0이 됩니다(대칭성 문제). 출력은 항상 0.5이므로 Loss가 ln 2에 머뭅니다.
 * **Random N(0,1)**: 이 작은 네트워크에서는 동작합니다. 입력이 2개일 때 He의 표준편차 √(2/2)도 1이기 때문입니다. 하지만 더 깊은 4×64 네트워크에서는 **폭주**합니다. 10번째 층에서 활성값이 약 10¹⁰에 이르고, Sigmoid가 포화되어 Loss가 약 5.6에서 멈춥니다(`figures/init_comparison_deep.png`).
-* **He**: ReLU 층을 거치는 동안 활성값과 기울기의 분산을 안정적으로 유지합니다. 모든 실험에서 가장 빠르고 안정적으로 수렴했습니다.
+* **He**: ReLU 층을 거치는 동안 활성값과 기울기의 분산을 안정적으로 유지합니다. 깊은 4×64 네트워크에서는 네 가지 방식 중 He만 100 Epoch 안에 수렴했습니다. 얕은 2-16-1 XOR 네트워크에서는 선택 비교 대상인 Xavier가 조금 더 빨랐지만(32 Epoch vs He 35 Epoch에 Loss < 0.1), He도 모든 시드에서 미션 기준을 만족했습니다.
 
 **MNIST.** `Linear(784,128) → ReLU → Linear(128,10)`, He 초기화, Adam lr 1e-3, 배치 64, 1 Epoch(938 스텝), 시드 0. 원본 출력은 [`reports/mnist_log.txt`](reports/mnist_log.txt)에 있습니다.
 
