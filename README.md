@@ -223,6 +223,13 @@ for xb, yb in DataLoader(X_train, y_train, batch_size=64, shuffle=True):
 * **Random N(0,1)**: 이 작은 네트워크에서는 동작합니다. 입력이 2개일 때 He의 표준편차 √(2/2)도 1이기 때문입니다. 하지만 더 깊은 4×64 네트워크에서는 **폭주**합니다. 10번째 층에서 활성값이 약 10¹⁰에 이르고, Sigmoid가 포화되어 Loss가 약 5.6에서 멈춥니다(`figures/init_comparison_deep.png`).
 * **He**: ReLU 층을 거치는 동안 활성값과 기울기의 분산을 안정적으로 유지합니다. 모든 실험에서 가장 빠르고 안정적으로 수렴했습니다.
 
+**MNIST.** `Linear(784,128) → ReLU → Linear(128,10)`, He 초기화, Adam lr 1e-3, 배치 64, 1 Epoch(938 스텝), 시드 0. 원본 출력은 [`reports/mnist_log.txt`](reports/mnist_log.txt)에 있습니다.
+
+| 스텝 (1 Epoch 내) | 200 | 400 | 600 | 800 | 1 Epoch 종료 |
+|---|---|---|---|---|---|
+| 학습 Loss (직전 200스텝 평균) | 0.5718 | 0.2775 | 0.2201 | 0.1917 | — |
+| 테스트 정확도 | — | — | — | — | **95.59%** (기준 ≥ 80%) |
+
 **보너스.** 1,000장의 학습 이미지만 사용했을 때, Dropout은 테스트 정확도를 88.8%에서 90.7%로 높였고, L2 정규화는 테스트 Loss를 약 30% 낮췄습니다(`figures/bonus_regularization.png`).
 
 ## 준수한 제약 사항

@@ -33,6 +33,21 @@ class TestAutograd(unittest.TestCase):
         (x + b).sum().backward()
         np.testing.assert_allclose(b.grad, [5.0, 5.0, 5.0])  # 각 값이 5번씩 사용됨
 
+    def test_broadcast_over_multiple_axes(self):
+        # (2,1,3) * (4,1) -> (2,4,3): a는 1번 축으로, b는 0번(추가된) 축과 2번 축으로 늘어남
+        a = Tensor(np.arange(6.0).reshape(2, 1, 3), requires_grad=True)
+        b = Tensor(np.arange(4.0).reshape(4, 1), requires_grad=True)
+        s = Tensor(2.0, requires_grad=True)                   # 스칼라: 모든 축으로 브로드캐스트
+        out = a * b + s
+        self.assertEqual(out.shape, (2, 4, 3))
+        out.sum().backward()
+        # d/da = b를 늘어난 1번 축(크기 4)으로 합산 -> 모든 원소가 0+1+2+3 = 6
+        np.testing.assert_allclose(a.grad, np.full((2, 1, 3), 6.0))
+        # d/db = a를 추가된 0번 축(크기 2)과 2번 축(크기 3)으로 합산 -> 0+1+...+5 = 15
+        np.testing.assert_allclose(b.grad, np.full((4, 1), 15.0))
+        # d/ds = 출력 원소 개수 2*4*3 = 24
+        self.assertAlmostEqual(s.grad.item(), 24.0)
+
     def test_matmul_shapes(self):
         A = Tensor(np.random.randn(4, 3), requires_grad=True)
         B = Tensor(np.random.randn(3, 2), requires_grad=True)
